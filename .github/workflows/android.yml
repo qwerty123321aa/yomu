@@ -1,0 +1,42 @@
+name: Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Unpack source archive
+        run: unzip -q Yomu-source-clean-v2.zip -d yomu-src
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        working-directory: yomu-src
+        run: flutter pub get
+
+      - name: Analyze
+        working-directory: yomu-src
+        run: flutter analyze
+
+      - name: Build release APK
+        working-directory: yomu-src
+        run: flutter build apk --release
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: yomu-release-apk
+          path: yomu-src/build/app/outputs/flutter-apk/app-release.apk
